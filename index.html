@@ -81,6 +81,9 @@
       border-radius: 12px;
       border: 1px solid var(--line);
       overflow: hidden;
+      touch-action: pan-y;
+    }
+    .frame.draw-active {
       touch-action: none;
     }
     canvas { width: 100%; height: 100%; display: block; }
@@ -140,6 +143,10 @@
           <button class="view-btn" data-view="back">Back</button>
         </div>
         <div class="row">
+          <button id="scrollModeBtn" class="active">Scroll Mode</button>
+          <button id="drawModeBtn">Draw Mode</button>
+        </div>
+        <div class="row">
           <select id="bgMode">
             <option value="#717680">Studio Gray</option>
             <option value="#eceef2">Light</option>
@@ -152,7 +159,7 @@
       <div class="frame" id="frame">
         <canvas id="canvas" width="1000" height="1250"></canvas>
       </div>
-      <div class="hint">Tip: Open in Chrome (not Opera Mini) for smooth touch drawing and reliable photo uploads.</div>
+      <div class="hint" id="modeHint">Scroll Mode is ON: swipe freely without drawing. Tap Draw Mode when ready to paint.</div>
     </main>
 
     <aside class="panel">
@@ -239,6 +246,10 @@
   <script>
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
+    const frame = document.getElementById("frame");
+    const scrollModeBtn = document.getElementById("scrollModeBtn");
+    const drawModeBtn = document.getElementById("drawModeBtn");
+    const modeHint = document.getElementById("modeHint");
 
     const createLayerCanvas = () => {
       const c = document.createElement("canvas");
@@ -255,10 +266,25 @@
 
     let activeView = "front";
     let tool = "brush";
+    let interactionMode = "scroll"; // "scroll" or "draw"
     let drawing = false;
     let startPt = null;
     let lastPt = null;
     let draggingItem = null;
+
+    function setInteractionMode(mode) {
+      interactionMode = mode;
+      const isDraw = mode === "draw";
+      frame.classList.toggle("draw-active", isDraw);
+      scrollModeBtn.classList.toggle("active", !isDraw);
+      drawModeBtn.classList.toggle("active", isDraw);
+      modeHint.textContent = isDraw
+        ? "Draw Mode is ON: drag on the canvas to paint, rip, draw lines, or move items."
+        : "Scroll Mode is ON: swipe freely without drawing. Tap Draw Mode when ready to paint.";
+    }
+
+    scrollModeBtn.onclick = () => setInteractionMode("scroll");
+    drawModeBtn.onclick = () => setInteractionMode("draw");
 
     function current() { return views[activeView]; }
 
@@ -270,8 +296,14 @@
 
     function render(previewLineEnd = null) {
       const v = current();
+      ctx.save();
       ctx.fillStyle = document.getElementById("bgMode").value;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Clip all garment, ink, line preview, and stamps to canvas bounds
+      ctx.beginPath();
+      ctx.rect(0, 0, canvas.width, canvas.height);
+      ctx.clip();
 
       if (v.img) {
         const s = Math.min(canvas.width / v.img.width, canvas.height / v.img.height) * 0.92;
@@ -321,6 +353,8 @@
         }
         ctx.restore();
       });
+
+      ctx.restore();
     }
 
     function drawStamp(c, type, size, color) {
@@ -367,12 +401,14 @@
     function getPt(e) {
       const r = canvas.getBoundingClientRect();
       return {
-        x: ((e.clientX - r.left) / r.width) * canvas.width,
-        y: ((e.clientY - r.top) / r.height) * canvas.height
+        x: Math.max(0, Math.min(canvas.width, ((e.clientX - r.left) / r.width) * canvas.width)),
+        y: Math.max(0, Math.min(canvas.height, ((e.clientY - r.top) / r.height) * canvas.height))
       };
     }
 
     canvas.addEventListener("pointerdown", (e) => {
+      if (interactionMode !== "draw") return;
+      e.preventDefault();
       const pt = getPt(e);
       if (tool === "move") {
         const hit = [...current().items].reverse().find((it) => Math.hypot(it.x - pt.x, it.y - pt.y) < Math.max(45, it.size));
@@ -388,13 +424,16 @@
     });
 
     canvas.addEventListener("pointermove", (e) => {
+      if (interactionMode !== "draw") return;
       const pt = getPt(e);
       if (tool === "move" && draggingItem) {
+        e.preventDefault();
         draggingItem.x = pt.x; draggingItem.y = pt.y;
         render();
         return;
       }
       if (!drawing) return;
+      e.preventDefault();
 
       const ictx = current().ink.getContext("2d");
       const size = Number(document.getElementById("brushSize").value);
@@ -403,6 +442,9 @@
 
       if (tool === "brush" || tool === "eraser") {
         ictx.save();
+        ictx.beginPath();
+        ictx.rect(0, 0, canvas.width, canvas.height);
+        ictx.clip();
         ictx.lineCap = "round";
         ictx.lineJoin = "round";
         ictx.lineWidth = size;
@@ -429,10 +471,13 @@
     });
 
     window.addEventListener("pointerup", (e) => {
-      if (tool === "line" && drawing && startPt) {
+      if (interactionMode === "draw" && tool === "line" && drawing && startPt) {
         const pt = getPt(e);
         const ictx = current().ink.getContext("2d");
         ictx.save();
+        ictx.beginPath();
+        ictx.rect(0, 0, canvas.width, canvas.height);
+        ictx.clip();
         ictx.strokeStyle = document.getElementById("brushColor").value;
         ictx.lineWidth = Number(document.getElementById("brushSize").value);
         ictx.lineCap = "round";
@@ -453,6 +498,9 @@
       const ictx = current().ink.getContext("2d");
       const size = Number(document.getElementById("brushSize").value);
       ictx.save();
+      ictx.beginPath();
+      ictx.rect(0, 0, canvas.width, canvas.height);
+      ictx.clip();
       ictx.fillStyle = "#141418";
       ictx.fillRect(pt.x - size * 1.4, pt.y - size * 0.25, size * 2.8, size * 0.5);
       ictx.strokeStyle = "#f4f4f5";
@@ -481,6 +529,7 @@
         document.querySelectorAll(".tool-btn").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
         tool = b.dataset.tool;
+        setInteractionMode("draw");
       };
     });
 
@@ -496,6 +545,7 @@
         });
         tool = "move";
         document.querySelectorAll(".tool-btn").forEach((x) => x.classList.toggle("active", x.dataset.tool === "move"));
+        setInteractionMode("draw");
         render();
       };
     });
@@ -507,6 +557,7 @@
       document.getElementById("textInput").value = "";
       tool = "move";
       document.querySelectorAll(".tool-btn").forEach((x) => x.classList.toggle("active", x.dataset.tool === "move"));
+      setInteractionMode("draw");
       render();
     };
 
@@ -532,6 +583,7 @@
           current().items.push({ type: "img", img, x: 500, y: 500, size: 180 });
           tool = "move";
           document.querySelectorAll(".tool-btn").forEach((x) => x.classList.toggle("active", x.dataset.tool === "move"));
+          setInteractionMode("draw");
           render();
         };
         img.src = r.result;
@@ -617,6 +669,7 @@
       renderCats();
     };
 
+    setInteractionMode("scroll");
     render();
   </script>
 </body>
