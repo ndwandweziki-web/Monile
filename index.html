@@ -5,324 +5,545 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monile Studio</title>
   <style>
+    :root {
+      --bg: #0b0c0f;
+      --panel: #13151b;
+      --panel-2: #1b1e27;
+      --line: #2a2f3d;
+      --text: #f3f4f6;
+      --muted: #9aa3b2;
+      --accent: #e5e7eb;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0e0e10;
-      color: #f4f4f5;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
       min-height: 100vh;
+    }
+    .topbar {
+      height: 54px;
+      padding: 0 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.08em; font-size: 13px; }
+    .mark { width: 28px; height: 28px; border-radius: 7px; background: #fff; color: #0b0c0f; display: grid; place-items: center; font-weight: 900; }
+    .actions { display: flex; gap: 6px; }
+    button, select, input[type="text"], input[type="password"] {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.active, button.primary { background: #fff; color: #0b0c0f; border-color: #fff; }
+    .workspace {
+      display: grid;
+      grid-template-columns: 64px 1fr 300px;
+      min-height: calc(100vh - 54px);
+    }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .rail { flex-direction: row !important; overflow-x: auto; border-right: none !important; border-bottom: 1px solid var(--line); }
+      .inspector { border-left: none !important; border-top: 1px solid var(--line); }
+    }
+    .rail {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+    .tool-btn { width: 46px; height: 46px; display: grid; place-items: center; font-size: 11px; }
+    .canvas-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       padding: 16px;
+      gap: 12px;
+      background: radial-gradient(circle at top, #1a1d26, #0b0c0f 70%);
     }
-    .app { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      background: #18181b; padding: 12px 16px; border-radius: 14px; border: 1px solid #27272a;
+    .canvas-hud {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.08em; }
-    .logo {
-      width: 32px; height: 32px; border-radius: 8px; background: #fff; color: #000;
-      display: grid; place-items: center; font-weight: 900;
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      max-width: 760px;
+      aspect-ratio: 4 / 5;
+      max-height: 70vh;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #232733;
+      touch-action: none;
     }
-    .tabs { display: flex; gap: 8px; }
-    button {
-      cursor: pointer; border: 1px solid #3f3f46; background: #27272a; color: #f4f4f5;
-      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    canvas { width: 100%; height: 100%; display: block; }
+    .inspector {
+      background: var(--panel);
+      border-left: 1px solid var(--line);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    button.active, button.primary { background: #ffffff; color: #09090b; border-color: #ffffff; }
-    .card {
-      background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 16px;
-    }
-    .stage {
-      position: relative; width: 100%; height: 420px; border-radius: 12px; overflow: hidden;
-      display: flex; align-items: center; justify-content: center; background: #8e8e93;
-      border: 1px solid #3f3f46;
-    }
-    .stage.light { background: #f4f4f5; }
-    .stage.dark { background: #111113; }
-    .stage img {
-      max-width: 100%; max-height: 100%; object-fit: contain; display: block;
-      user-select: none; -webkit-user-drag: none;
-    }
-    .dye-overlay {
-      position: absolute; inset: 0; pointer-events: none;
-      mix-blend-mode: multiply; opacity: 0.85;
-      transition: background 0.15s ease, opacity 0.1s ease;
-    }
-    .placeholder {
-      text-align: center; color: #18181b; background: rgba(255,255,255,0.85);
-      padding: 18px 22px; border-radius: 12px; font-size: 14px; max-width: 280px;
-    }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
-    label { display: block; font-size: 12px; color: #a1a1aa; margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-    input[type="text"], input[type="password"], select {
-      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #3f3f46;
-      background: #09090b; color: #f4f4f5; font-size: 14px;
-    }
-    input[type="color"] { width: 100%; height: 38px; border: none; border-radius: 8px; background: transparent; cursor: pointer; }
-    input[type="range"] { width: 100%; accent-color: #ffffff; }
-    .hidden { display: none; }
-    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .cat-list { display: grid; gap: 8px; margin-top: 12px; }
-    .cat-item {
+    .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .col { display: flex; flex-direction: column; gap: 6px; }
+    .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .swatch { height: 26px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); padding: 0; }
+    input[type="range"] { width: 100%; accent-color: #fff; }
+    .layer-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px; background: #09090b; border: 1px solid #27272a; border-radius: 10px;
+      padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); font-size: 12px;
     }
-    .hint { font-size: 12px; color: #a1a1aa; margin-top: 8px; line-height: 1.4; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 12px; line-height: 1.4; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <div class="logo">M</div>
-        <span>MONILE STUDIO</span>
-      </div>
-      <div class="tabs">
-        <button id="tabStudio" class="active">Studio</button>
-        <button id="tabAdmin">Admin</button>
-      </div>
-    </header>
-
-    <section id="studioView" class="card">
-      <div id="stage" class="stage">
-        <img id="garmentImg" class="hidden" alt="Garment preview" />
-        <div id="dyeOverlay" class="dye-overlay hidden"></div>
-        <div id="placeholder" class="placeholder">
-          Upload a <strong>cutout PNG</strong> (no background) for the best realistic gradient coloring.
-        </div>
-      </div>
-
-      <div class="row" style="justify-content: space-between;">
-        <div class="pill-row">
-          <button data-view="front" class="view-btn active">Front</button>
-          <button data-view="side" class="view-btn">Side</button>
-          <button data-view="back" class="view-btn">Back</button>
-        </div>
-        <div class="pill-row">
-          <button data-bg="gray" class="bg-btn active">Gray</button>
-          <button data-bg="light" class="bg-btn">Light</button>
-          <button data-bg="dark" class="bg-btn">Dark</button>
-        </div>
-      </div>
-
-      <div class="grid">
-        <div>
-          <label for="fileInput">Upload Photo for Current View</label>
-          <input id="fileInput" type="file" accept="image/*" />
-        </div>
-        <div>
-          <label for="dyeMode">Color Mode</label>
-          <select id="dyeMode">
-            <option value="gradient">Gradient Dye (Ombre)</option>
-            <option value="solid">Solid Dye</option>
-            <option value="off">Original White</option>
-          </select>
-        </div>
-        <div>
-          <label for="gradDir">Gradient Direction</label>
-          <select id="gradDir">
-            <option value="to bottom">Vertical (Top to Bottom)</option>
-            <option value="to right">Horizontal (Left to Right)</option>
-            <option value="135deg">Diagonal</option>
-            <option value="radial">Radial Center</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="grid">
-        <div>
-          <label for="colorA">Color A</label>
-          <input id="colorA" type="color" value="#1e2a44" />
-        </div>
-        <div>
-          <label for="colorB">Color B (for Gradient)</label>
-          <input id="colorB" type="color" value="#64748b" />
-        </div>
-        <div>
-          <label for="strength">Color Strength / Texture Blend (<span id="strengthVal">75</span>%)</label>
-          <input id="strength" type="range" min="0" max="100" value="75" />
-        </div>
-      </div>
-
-      <p class="hint">
-        Tip: Use transparent PNG cutouts (made with remove.bg) so only the fabric changes color and the studio wall stays untouched.
-      </p>
-    </section>
-
-    <section id="adminView" class="card hidden">
-      <div id="adminLock">
-        <label for="adminPass">Admin Password (default: monile2026)</label>
-        <div class="row">
-          <input id="adminPass" type="password" placeholder="Enter password" style="flex:1;" />
-          <button id="unlockBtn" class="primary">Unlock</button>
-        </div>
-        <p id="adminMsg" class="hint"></p>
-      </div>
-
-      <div id="adminPanel" class="hidden">
-        <label for="garmentName">New Garment Name</label>
-        <input id="garmentName" type="text" placeholder="e.g. Pleated White Trouser" />
-        <label for="catalogueName" style="margin-top:10px;">Catalogue Name</label>
-        <input id="catalogueName" type="text" placeholder="e.g. School Uniforms" />
-        <div class="row">
-          <button id="addCatBtn" class="primary">Save Garment Entry</button>
-          <button id="lockBtn">Lock Admin</button>
-        </div>
-        <div id="catList" class="cat-list"></div>
-      </div>
-    </section>
+  <div class="topbar">
+    <div class="brand"><div class="mark">M</div><span>MONILE STUDIO</span></div>
+    <div class="actions">
+      <button id="btnUndo" title="Undo">Undo</button>
+      <button id="btnExport" class="primary">Export PNG</button>
+      <button id="btnModeStudio" class="active">Studio</button>
+      <button id="btnModeAdmin">Admin</button>
+    </div>
   </div>
 
+  <div id="studioWorkspace" class="workspace">
+    <aside class="rail">
+      <button class="tool-btn active" data-tool="select">Move</button>
+      <button class="tool-btn" data-tool="mask-erase">Erase</button>
+      <button class="tool-btn" data-tool="mask-restore">Paint</button>
+      <button class="tool-btn" data-tool="stamp">Text</button>
+    </aside>
+
+    <main class="canvas-wrap">
+      <div class="canvas-hud">
+        <div class="row">
+          <button class="view-btn active" data-view="front">Front</button>
+          <button class="view-btn" data-view="side">Side</button>
+          <button class="view-btn" data-view="back">Back</button>
+        </div>
+        <div class="row">
+          <select id="bgStyle">
+            <option value="studio">Studio Gray</option>
+            <option value="light">Editorial Light</option>
+            <option value="dark">Obsidian</option>
+            <option value="checker">Alpha Grid</option>
+          </select>
+          <label class="muted"><input type="checkbox" id="splitCompare" /> Split Compare</label>
+        </div>
+      </div>
+
+      <div class="stage-frame">
+        <canvas id="studioCanvas" width="1000" height="1250"></canvas>
+      </div>
+    </main>
+
+    <aside class="inspector">
+      <div class="col">
+        <div class="section-title">Garment Photo (Current View)</div>
+        <input id="photoUpload" type="file" accept="image/*" />
+        <div class="muted">Upload front, side, or back photo. Starter silhouette is active until replaced.</div>
+      </div>
+
+      <div class="col">
+        <div class="section-title">Gradient Dye & Fabric</div>
+        <select id="gradType">
+          <option value="linear-v">Vertical Ombre</option>
+          <option value="linear-h">Horizontal Fade</option>
+          <option value="diag">Diagonal Wash</option>
+          <option value="radial">Radial Glow</option>
+        </select>
+        <div class="row">
+          <input id="colorA" type="color" value="#1e2a44" style="width:100%;height:34px;border:none;background:none;" />
+          <input id="colorB" type="color" value="#6b7280" style="width:100%;height:34px;border:none;background:none;" />
+        </div>
+        <div class="swatches" id="swatchBar"></div>
+        <div class="muted">Dye Strength: <span id="dyeVal">65%</span></div>
+        <input id="dyeStrength" type="range" min="0" max="100" value="65" />
+        <div class="muted">Texture Grain: <span id="grainVal">25%</span></div>
+        <input id="grainStrength" type="range" min="0" max="100" value="25" />
+        <div class="muted">Brush Size: <span id="brushVal">36px</span></div>
+        <input id="brushSize" type="range" min="8" max="120" value="36" />
+      </div>
+
+      <div class="col">
+        <div class="section-title">Layers</div>
+        <div class="row">
+          <input id="stampText" type="text" placeholder="Label / crest text" style="flex:1;" />
+          <button id="addStampBtn">Add</button>
+        </div>
+        <div id="layerList" class="col"></div>
+      </div>
+    </aside>
+  </div>
+
+  <section id="adminWorkspace" class="hidden" style="max-width:720px;margin:24px auto;padding:16px;">
+    <div id="adminGate" class="col" style="background:var(--panel);padding:18px;border-radius:12px;border:1px solid var(--line);">
+      <div class="section-title">Admin Catalogue Access</div>
+      <div class="row">
+        <input id="adminPassword" type="password" placeholder="Password (monile2026)" style="flex:1;" />
+        <button id="adminUnlock" class="primary">Unlock</button>
+      </div>
+      <div id="adminError" class="muted"></div>
+    </div>
+    <div id="adminBody" class="hidden col" style="background:var(--panel);padding:18px;border-radius:12px;border:1px solid var(--line);gap:12px;">
+      <div class="section-title">Catalogues & Garments</div>
+      <input id="catName" type="text" placeholder="Catalogue (e.g. School Uniforms)" />
+      <input id="itemName" type="text" placeholder="Garment Name (e.g. Pleated Trouser)" />
+      <button id="saveCatalogueItem" class="primary">Add to Catalogue</button>
+      <div id="catalogueList" class="col"></div>
+    </div>
+  </section>
+
   <script>
+    const canvas = document.getElementById("studioCanvas");
+    const ctx = canvas.getContext("2d");
+    const maskCanvas = document.createElement("canvas");
+    maskCanvas.width = canvas.width;
+    maskCanvas.height = canvas.height;
+    const mctx = maskCanvas.getContext("2d");
+
     const views = { front: null, side: null, back: null };
-    let currentView = "front";
-    let catalogues = JSON.parse(localStorage.getItem("monile_cats") || "[]");
+    let activeView = "front";
+    let activeTool = "select";
+    let pointerDown = false;
+    let splitX = 0.5;
+    let history = [];
+    let layers = [
+      { id: "base", name: "Garment Base", visible: true },
+      { id: "dye", name: "Gradient Dye", visible: true }
+    ];
 
-    const tabStudio = document.getElementById("tabStudio");
-    const tabAdmin = document.getElementById("tabAdmin");
-    const studioView = document.getElementById("studioView");
-    const adminView = document.getElementById("adminView");
-    const stage = document.getElementById("stage");
-    const garmentImg = document.getElementById("garmentImg");
-    const dyeOverlay = document.getElementById("dyeOverlay");
-    const placeholder = document.getElementById("placeholder");
-    const fileInput = document.getElementById("fileInput");
-    const dyeMode = document.getElementById("dyeMode");
-    const gradDir = document.getElementById("gradDir");
-    const colorA = document.getElementById("colorA");
-    const colorB = document.getElementById("colorB");
-    const strength = document.getElementById("strength");
-    const strengthVal = document.getElementById("strengthVal");
+    const presets = ["#1e2a44", "#5a222b", "#2f4138", "#c2b29b", "#18181b", "#d97757"];
+    const swatchBar = document.getElementById("swatchBar");
+    presets.forEach((hex) => {
+      const b = document.createElement("button");
+      b.className = "swatch";
+      b.style.background = hex;
+      b.onclick = () => { document.getElementById("colorA").value = hex; render(); };
+      swatchBar.appendChild(b);
+    });
 
-    function updateStage() {
-      const src = views[currentView];
-      if (!src) {
-        garmentImg.classList.add("hidden");
-        dyeOverlay.classList.add("hidden");
-        placeholder.classList.remove("hidden");
-        return;
-      }
-      garmentImg.src = src;
-      garmentImg.classList.remove("hidden");
-      placeholder.classList.add("hidden");
+    function initDefaultMask() {
+      mctx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+      mctx.fillStyle = "#ffffff";
+      mctx.beginPath();
+      mctx.roundRect(240, 170, 520, 910, 48);
+      mctx.fill();
+    }
+    initDefaultMask();
 
-      const mode = dyeMode.value;
-      strengthVal.textContent = strength.value;
+    function pushHistory() {
+      history.push(maskCanvas.toDataURL());
+      if (history.length > 20) history.shift();
+    }
 
-      if (mode === "off") {
-        dyeOverlay.classList.add("hidden");
-      } else {
-        dyeOverlay.classList.remove("hidden");
-        dyeOverlay.style.opacity = (strength.value / 100).toFixed(2);
-        if (mode === "solid") {
-          dyeOverlay.style.background = colorA.value;
-        } else {
-          if (gradDir.value === "radial") {
-            dyeOverlay.style.background = `radial-gradient(circle, ${colorA.value}, ${colorB.value})`;
-          } else {
-            dyeOverlay.style.background = `linear-gradient(${gradDir.value}, ${colorA.value}, ${colorB.value})`;
+    function drawBackdrop() {
+      const style = document.getElementById("bgStyle").value;
+      if (style === "light") ctx.fillStyle = "#eceef2";
+      else if (style === "dark") ctx.fillStyle = "#0e1015";
+      else if (style === "checker") {
+        const size = 24;
+        for (let y = 0; y < canvas.height; y += size) {
+          for (let x = 0; x < canvas.width; x += size) {
+            ctx.fillStyle = ((x + y) / size) % 2 === 0 ? "#2a2e39" : "#1c1f27";
+            ctx.fillRect(x, y, size, size);
           }
         }
+        return;
+      } else ctx.fillStyle = "#6e737d";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function drawBaseGarment() {
+      const img = views[activeView];
+      if (img) {
+        const scale = Math.min(canvas.width / img.width, canvas.height / img.height) * 0.9;
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+      } else {
+        ctx.save();
+        ctx.fillStyle = "#f4f5f7";
+        ctx.beginPath();
+        ctx.roundRect(240, 170, 520, 910, 48);
+        ctx.fill();
+        ctx.fillStyle = "#18181b";
+        ctx.font = "600 28px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(`MONILE ${activeView.toUpperCase()} SLOT`, 500, 580);
+        ctx.font = "400 20px system-ui";
+        ctx.fillText("Upload cutout PNG in inspector", 500, 620);
+        ctx.restore();
       }
     }
 
-    tabStudio.onclick = () => {
-      tabStudio.classList.add("active");
-      tabAdmin.classList.remove("active");
-      studioView.classList.remove("hidden");
-      adminView.classList.add("hidden");
+    function buildGradient(targetCtx) {
+      const type = document.getElementById("gradType").value;
+      const a = document.getElementById("colorA").value;
+      const b = document.getElementById("colorB").value;
+      if (type === "radial") {
+        const g = targetCtx.createRadialGradient(500, 520, 60, 500, 620, 560);
+        g.addColorStop(0, a); g.addColorStop(1, b);
+        return g;
+      }
+      const coords = type === "linear-h" ? [150, 0, 850, 0] : type === "diag" ? [200, 150, 800, 1100] : [0, 140, 0, 1120];
+      const g = targetCtx.createLinearGradient(...coords);
+      g.addColorStop(0, a); g.addColorStop(1, b);
+      return g;
+    }
+
+    function renderLayers(targetCtx) {
+      const dyeLayer = layers.find((l) => l.id === "dye");
+      if (dyeLayer && dyeLayer.visible) {
+        const temp = document.createElement("canvas");
+        temp.width = canvas.width; temp.height = canvas.height;
+        const tctx = temp.getContext("2d");
+        tctx.fillStyle = buildGradient(tctx);
+        tctx.fillRect(0, 0, temp.width, temp.height);
+        tctx.globalCompositeOperation = "destination-in";
+        tctx.drawImage(maskCanvas, 0, 0);
+
+        targetCtx.save();
+        targetCtx.globalCompositeOperation = "multiply";
+        targetCtx.globalAlpha = Number(document.getElementById("dyeStrength").value) / 100;
+        targetCtx.drawImage(temp, 0, 0);
+        targetCtx.restore();
+      }
+
+      const grain = Number(document.getElementById("grainStrength").value) / 100;
+      if (grain > 0) {
+        targetCtx.save();
+        targetCtx.globalAlpha = grain * 0.14;
+        targetCtx.fillStyle = "#ffffff";
+        for (let i = 0; i < 650; i++) {
+          const x = (i * 173) % canvas.width;
+          const y = (i * 293) % canvas.height;
+          targetCtx.fillRect(x, y, 2, 2);
+        }
+        targetCtx.restore();
+      }
+
+      layers.filter((l) => l.type === "text" && l.visible).forEach((l) => {
+        targetCtx.save();
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.font = "700 34px system-ui";
+        targetCtx.textAlign = "center";
+        targetCtx.fillText(l.text, l.x, l.y);
+        targetCtx.restore();
+      });
+    }
+
+    function render() {
+      drawBackdrop();
+      drawBaseGarment();
+
+      const compare = document.getElementById("splitCompare").checked;
+      if (compare) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, canvas.width * splitX, canvas.height);
+        ctx.clip();
+        renderLayers(ctx);
+        ctx.restore();
+
+        const xPos = canvas.width * splitX;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(xPos, 0); ctx.lineTo(xPos, canvas.height); ctx.stroke();
+      } else {
+        renderLayers(ctx);
+      }
+
+      document.getElementById("dyeVal").textContent = document.getElementById("dyeStrength").value + "%";
+      document.getElementById("grainVal").textContent = document.getElementById("grainStrength").value + "%";
+      document.getElementById("brushVal").textContent = document.getElementById("brushSize").value + "px";
+      renderLayerList();
+    }
+
+    function renderLayerList() {
+      const box = document.getElementById("layerList");
+      box.innerHTML = "";
+      layers.forEach((layer, i) => {
+        const row = document.createElement("div");
+        row.className = "layer-item";
+        row.innerHTML = `<span>${layer.name}</span><button>${layer.visible ? "Hide" : "Show"}</button>`;
+        row.querySelector("button").onclick = () => { layers[i].visible = !layers[i].visible; render(); };
+        box.appendChild(row);
+      });
+    }
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+        y: ((e.clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      pointerDown = true;
+      const pt = getCanvasCoords(e);
+      if (document.getElementById("splitCompare").checked) {
+        splitX = Math.max(0.05, Math.min(0.95, pt.x / canvas.width));
+        render();
+        return;
+      }
+      if (activeTool === "mask-erase" || activeTool === "mask-restore") {
+        pushHistory();
+        applyMaskBrush(pt.x, pt.y);
+      }
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!pointerDown) return;
+      const pt = getCanvasCoords(e);
+      if (document.getElementById("splitCompare").checked) {
+        splitX = Math.max(0.05, Math.min(0.95, pt.x / canvas.width));
+        render();
+        return;
+      }
+      if (activeTool === "mask-erase" || activeTool === "mask-restore") applyMaskBrush(pt.x, pt.y);
+    });
+
+    window.addEventListener("pointerup", () => { pointerDown = false; });
+
+    function applyMaskBrush(x, y) {
+      const r = Number(document.getElementById("brushSize").value);
+      mctx.save();
+      mctx.globalCompositeOperation = activeTool === "mask-erase" ? "destination-out" : "source-over";
+      mctx.fillStyle = "#ffffff";
+      mctx.beginPath(); mctx.arc(x, y, r, 0, Math.PI * 2); mctx.fill();
+      mctx.restore();
+      render();
+    }
+
+    document.getElementById("btnUndo").onclick = () => {
+      const prev = history.pop();
+      if (!prev) return;
+      const img = new Image();
+      img.onload = () => { mctx.clearRect(0, 0, maskCanvas.width, maskCanvas.height); mctx.drawImage(img, 0, 0); render(); };
+      img.src = prev;
     };
 
-    tabAdmin.onclick = () => {
-      tabAdmin.classList.add("active");
-      tabStudio.classList.remove("active");
-      adminView.classList.remove("hidden");
-      studioView.classList.add("hidden");
-      renderCats();
+    document.getElementById("btnExport").onclick = () => {
+      const a = document.createElement("a");
+      a.download = `monile-${activeView}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
     };
+
+    document.querySelectorAll(".tool-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tool-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTool = btn.dataset.tool;
+      };
+    });
 
     document.querySelectorAll(".view-btn").forEach((btn) => {
       btn.onclick = () => {
         document.querySelectorAll(".view-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        currentView = btn.dataset.view;
-        updateStage();
+        activeView = btn.dataset.view;
+        render();
       };
     });
 
-    document.querySelectorAll(".bg-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll(".bg-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        stage.className = "stage " + (btn.dataset.bg === "gray" ? "" : btn.dataset.bg);
-      };
-    });
-
-    fileInput.onchange = (e) => {
+    document.getElementById("photoUpload").onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        views[currentView] = reader.result;
-        updateStage();
+        const img = new Image();
+        img.onload = () => { views[activeView] = img; render(); };
+        img.src = reader.result;
       };
       reader.readAsDataURL(file);
     };
 
-    [dyeMode, gradDir, colorA, colorB, strength].forEach((el) => {
-      el.addEventListener("input", updateStage);
+    document.getElementById("addStampBtn").onclick = () => {
+      const text = document.getElementById("stampText").value.trim();
+      if (!text) return;
+      layers.push({ id: "t-" + Date.now(), type: "text", name: text, text, x: 500, y: 360, visible: true });
+      document.getElementById("stampText").value = "";
+      render();
+    };
+
+    ["bgStyle", "splitCompare", "gradType", "colorA", "colorB", "dyeStrength", "grainStrength", "brushSize"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", render);
     });
 
-    // Admin logic
-    const adminLock = document.getElementById("adminLock");
-    const adminPanel = document.getElementById("adminPanel");
-    const adminPass = document.getElementById("adminPass");
-    const adminMsg = document.getElementById("adminMsg");
+    // Mode switching + admin
+    const studioWorkspace = document.getElementById("studioWorkspace");
+    const adminWorkspace = document.getElementById("adminWorkspace");
+    document.getElementById("btnModeStudio").onclick = () => {
+      studioWorkspace.classList.remove("hidden"); adminWorkspace.classList.add("hidden");
+      document.getElementById("btnModeStudio").classList.add("active"); document.getElementById("btnModeAdmin").classList.remove("active");
+    };
+    document.getElementById("btnModeAdmin").onclick = () => {
+      adminWorkspace.classList.remove("hidden"); studioWorkspace.classList.add("hidden");
+      document.getElementById("btnModeAdmin").classList.add("active"); document.getElementById("btnModeStudio").classList.remove("active");
+    };
 
-    document.getElementById("unlockBtn").onclick = () => {
-      if (adminPass.value === "monile2026") {
-        adminLock.classList.add("hidden");
-        adminPanel.classList.remove("hidden");
-        adminMsg.textContent = "";
+    document.getElementById("adminUnlock").onclick = () => {
+      if (document.getElementById("adminPassword").value === "monile2026") {
+        document.getElementById("adminGate").classList.add("hidden");
+        document.getElementById("adminBody").classList.remove("hidden");
+        renderCatalogues();
       } else {
-        adminMsg.textContent = "Wrong password.";
+        document.getElementById("adminError").textContent = "Incorrect password.";
       }
     };
 
-    document.getElementById("lockBtn").onclick = () => {
-      adminPanel.classList.add("hidden");
-      adminLock.classList.remove("hidden");
-      adminPass.value = "";
-    };
-
-    function renderCats() {
-      const list = document.getElementById("catList");
-      list.innerHTML = "";
-      catalogues.forEach((item, idx) => {
+    function renderCatalogues() {
+      const list = JSON.parse(localStorage.getItem("monile_catalogues") || "[]");
+      const wrap = document.getElementById("catalogueList");
+      wrap.innerHTML = "";
+      list.forEach((entry) => {
         const div = document.createElement("div");
-        div.className = "cat-item";
-        div.innerHTML = `<div><strong>${item.name}</strong><div class="hint" style="margin:0">${item.catalogue}</div></div><button data-i="${idx}">Remove</button>`;
-        div.querySelector("button").onclick = () => {
-          catalogues.splice(idx, 1);
-          localStorage.setItem("monile_cats", JSON.stringify(catalogues));
-          renderCats();
-        };
-        list.appendChild(div);
+        div.className = "layer-item";
+        div.textContent = `${entry.cat} — ${entry.item}`;
+        wrap.appendChild(div);
       });
     }
 
-    document.getElementById("addCatBtn").onclick = () => {
-      const name = document.getElementById("garmentName").value.trim();
-      const catalogue = document.getElementById("catalogueName").value.trim() || "General";
-      if (!name) return;
-      catalogues.push({ name, catalogue });
-      localStorage.setItem("monile_cats", JSON.stringify(catalogues));
-      document.getElementById("garmentName").value = "";
-      renderCats();
+    document.getElementById("saveCatalogueItem").onclick = () => {
+      const cat = document.getElementById("catName").value.trim() || "General";
+      const item = document.getElementById("itemName").value.trim();
+      if (!item) return;
+      const list = JSON.parse(localStorage.getItem("monile_catalogues") || "[]");
+      list.push({ cat, item });
+      localStorage.setItem("monile_catalogues", JSON.stringify(list));
+      document.getElementById("itemName").value = "";
+      renderCatalogues();
     };
 
-    updateStage();
+    render();
   </script>
 </body>
 </html>
