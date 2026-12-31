@@ -2,28 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Monile Studio</title>
   <style>
     :root {
       --bg: #0b0c0f;
       --panel: #13151b;
-      --panel-2: #1b1e27;
+      --panel-2: #1c1f28;
       --line: #2a2f3d;
       --text: #f3f4f6;
-      --muted: #9aa3b2;
-      --accent: #e5e7eb;
+      --muted: #9ca3af;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
     }
     .topbar {
-      height: 54px;
-      padding: 0 14px;
+      height: 52px;
+      padding: 0 12px;
       background: var(--panel);
       border-bottom: 1px solid var(--line);
       display: flex;
@@ -33,9 +32,8 @@
       top: 0;
       z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.08em; font-size: 13px; }
-    .mark { width: 28px; height: 28px; border-radius: 7px; background: #fff; color: #0b0c0f; display: grid; place-items: center; font-weight: 900; }
-    .actions { display: flex; gap: 6px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; letter-spacing: 0.08em; }
+    .mark { width: 26px; height: 26px; border-radius: 6px; background: #fff; color: #000; display: grid; place-items: center; font-weight: 900; }
     button, select, input[type="text"], input[type="password"] {
       background: var(--panel-2);
       color: var(--text);
@@ -43,504 +41,580 @@
       border-radius: 8px;
       padding: 7px 10px;
       font-size: 12px;
+      font-weight: 600;
     }
-    button { cursor: pointer; font-weight: 600; }
-    button.active, button.primary { background: #fff; color: #0b0c0f; border-color: #fff; }
-    .workspace {
+    button { cursor: pointer; }
+    button.active, button.primary { background: #ffffff; color: #0b0c0f; border-color: #ffffff; }
+    .layout {
       display: grid;
-      grid-template-columns: 64px 1fr 300px;
-      min-height: calc(100vh - 54px);
+      grid-template-columns: 1fr 310px;
+      min-height: calc(100vh - 52px);
     }
-    @media (max-width: 900px) {
-      .workspace { grid-template-columns: 1fr; }
-      .rail { flex-direction: row !important; overflow-x: auto; border-right: none !important; border-bottom: 1px solid var(--line); }
-      .inspector { border-left: none !important; border-top: 1px solid var(--line); }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .panel { border-left: none !important; border-top: 1px solid var(--line); }
     }
-    .rail {
-      background: var(--panel);
-      border-right: 1px solid var(--line);
-      padding: 10px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      align-items: center;
-    }
-    .tool-btn { width: 46px; height: 46px; display: grid; place-items: center; font-size: 11px; }
-    .canvas-wrap {
-      position: relative;
+    .stage-area {
+      padding: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 16px;
-      gap: 12px;
-      background: radial-gradient(circle at top, #1a1d26, #0b0c0f 70%);
+      gap: 10px;
+      background: radial-gradient(circle at top, #181b24, #0b0c0f 75%);
     }
-    .canvas-hud {
+    .hud {
       width: 100%;
-      max-width: 760px;
+      max-width: 680px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       justify-content: space-between;
       align-items: center;
     }
-    .stage-frame {
+    .frame {
       position: relative;
       width: 100%;
-      max-width: 760px;
+      max-width: 680px;
       aspect-ratio: 4 / 5;
-      max-height: 70vh;
-      border-radius: 14px;
-      overflow: hidden;
+      max-height: 68vh;
+      background: #717680;
+      border-radius: 12px;
       border: 1px solid var(--line);
-      background: #232733;
+      overflow: hidden;
       touch-action: none;
     }
     canvas { width: 100%; height: 100%; display: block; }
-    .inspector {
+    .panel {
       background: var(--panel);
       border-left: 1px solid var(--line);
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
-    .row { display: flex; gap: 8px; align-items: center; }
-    .col { display: flex; flex-direction: column; gap: 6px; }
-    .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-    .swatch { height: 26px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); padding: 0; }
-    input[type="range"] { width: 100%; accent-color: #fff; }
-    .layer-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); font-size: 12px;
+    .group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
     }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    input[type="range"] { width: 100%; accent-color: #fff; }
+    input[type="color"] { width: 100%; height: 34px; border: none; border-radius: 6px; background: none; cursor: pointer; }
     .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .upload-label {
+      display: inline-block;
+      text-align: center;
+      background: #ffffff;
+      color: #0b0c0f;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .hint { font-size: 11px; color: var(--muted); line-height: 1.4; }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div class="brand"><div class="mark">M</div><span>MONILE STUDIO</span></div>
-    <div class="actions">
-      <button id="btnUndo" title="Undo">Undo</button>
-      <button id="btnExport" class="primary">Export PNG</button>
-      <button id="btnModeStudio" class="active">Studio</button>
-      <button id="btnModeAdmin">Admin</button>
+    <div class="row">
+      <button id="undoBtn">Undo</button>
+      <button id="exportBtn" class="primary">Export PNG</button>
+      <button id="adminToggle">Admin</button>
     </div>
   </div>
 
-  <div id="studioWorkspace" class="workspace">
-    <aside class="rail">
-      <button class="tool-btn active" data-tool="select">Move</button>
-      <button class="tool-btn" data-tool="mask-erase">Erase</button>
-      <button class="tool-btn" data-tool="mask-restore">Paint</button>
-      <button class="tool-btn" data-tool="stamp">Text</button>
-    </aside>
-
-    <main class="canvas-wrap">
-      <div class="canvas-hud">
+  <div id="studioUI" class="layout">
+    <main class="stage-area">
+      <div class="hud">
         <div class="row">
           <button class="view-btn active" data-view="front">Front</button>
           <button class="view-btn" data-view="side">Side</button>
           <button class="view-btn" data-view="back">Back</button>
         </div>
         <div class="row">
-          <select id="bgStyle">
-            <option value="studio">Studio Gray</option>
-            <option value="light">Editorial Light</option>
-            <option value="dark">Obsidian</option>
-            <option value="checker">Alpha Grid</option>
+          <select id="bgMode">
+            <option value="#717680">Studio Gray</option>
+            <option value="#eceef2">Light</option>
+            <option value="#111318">Dark</option>
           </select>
-          <label class="muted"><input type="checkbox" id="splitCompare" /> Split Compare</label>
+          <button id="clearDrawBtn">Clear Ink</button>
         </div>
       </div>
 
-      <div class="stage-frame">
-        <canvas id="studioCanvas" width="1000" height="1250"></canvas>
+      <div class="frame" id="frame">
+        <canvas id="canvas" width="1000" height="1250"></canvas>
       </div>
+      <div class="hint">Tip: Open in Chrome (not Opera Mini) for smooth touch drawing and reliable photo uploads.</div>
     </main>
 
-    <aside class="inspector">
-      <div class="col">
-        <div class="section-title">Garment Photo (Current View)</div>
-        <input id="photoUpload" type="file" accept="image/*" />
-        <div class="muted">Upload front, side, or back photo. Starter silhouette is active until replaced.</div>
+    <aside class="panel">
+      <div>
+        <div class="group-title">1. Base Garment Photo</div>
+        <label class="upload-label" for="garmentUpload">Upload White Garment Photo</label>
+        <input id="garmentUpload" type="file" accept="image/*" class="hidden" />
       </div>
 
-      <div class="col">
-        <div class="section-title">Gradient Dye & Fabric</div>
-        <select id="gradType">
-          <option value="linear-v">Vertical Ombre</option>
-          <option value="linear-h">Horizontal Fade</option>
-          <option value="diag">Diagonal Wash</option>
-          <option value="radial">Radial Glow</option>
-        </select>
-        <div class="row">
-          <input id="colorA" type="color" value="#1e2a44" style="width:100%;height:34px;border:none;background:none;" />
-          <input id="colorB" type="color" value="#6b7280" style="width:100%;height:34px;border:none;background:none;" />
+      <div>
+        <div class="group-title">2. Creative Tools</div>
+        <div class="grid-3">
+          <button class="tool-btn active" data-tool="brush">Dye Brush</button>
+          <button class="tool-btn" data-tool="line">Stripe / Line</button>
+          <button class="tool-btn" data-tool="rip">Rip / Tear</button>
+          <button class="tool-btn" data-tool="eraser">Eraser</button>
+          <button class="tool-btn" data-tool="move">Move Item</button>
+          <button class="tool-btn" data-tool="text">Add Text</button>
         </div>
-        <div class="swatches" id="swatchBar"></div>
-        <div class="muted">Dye Strength: <span id="dyeVal">65%</span></div>
-        <input id="dyeStrength" type="range" min="0" max="100" value="65" />
-        <div class="muted">Texture Grain: <span id="grainVal">25%</span></div>
-        <input id="grainStrength" type="range" min="0" max="100" value="25" />
-        <div class="muted">Brush Size: <span id="brushVal">36px</span></div>
-        <input id="brushSize" type="range" min="8" max="120" value="36" />
       </div>
 
-      <div class="col">
-        <div class="section-title">Layers</div>
-        <div class="row">
-          <input id="stampText" type="text" placeholder="Label / crest text" style="flex:1;" />
-          <button id="addStampBtn">Add</button>
+      <div>
+        <div class="group-title">3. Color & Brush</div>
+        <div class="grid-2">
+          <div>
+            <input id="brushColor" type="color" value="#1e2a44" />
+          </div>
+          <select id="blendMode">
+            <option value="multiply">Fabric Dye (Multiply)</option>
+            <option value="source-over">Solid Paint / Stripe</option>
+          </select>
         </div>
-        <div id="layerList" class="col"></div>
+        <div class="hint" style="margin-top:6px;">Size: <span id="sizeVal">26</span>px | Opacity: <span id="opVal">85</span>%</div>
+        <input id="brushSize" type="range" min="4" max="120" value="26" />
+        <input id="brushOpacity" type="range" min="10" max="100" value="85" />
+      </div>
+
+      <div>
+        <div class="group-title">4. Trims, Hardware & Stamps</div>
+        <div class="grid-3">
+          <button class="stamp-btn" data-stamp="button">Button</button>
+          <button class="stamp-btn" data-stamp="flower">Flower</button>
+          <button class="stamp-btn" data-stamp="bow">Ribbon Bow</button>
+          <button class="stamp-btn" data-stamp="star">Star</button>
+          <button class="stamp-btn" data-stamp="stripe3">3-Stripe</button>
+          <button class="stamp-btn" data-stamp="stitch">Stitch</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="group-title">5. Add Custom Logo / Artwork</div>
+        <label class="upload-label" for="logoUpload" style="background:#272a36;color:#fff;border:1px solid var(--line);">Upload Artwork / Patch</label>
+        <input id="logoUpload" type="file" accept="image/*" class="hidden" />
+      </div>
+
+      <div>
+        <div class="group-title">6. Text Tool</div>
+        <div class="row">
+          <input id="textInput" type="text" placeholder="Type text..." style="flex:1;" />
+          <button id="placeTextBtn" class="primary">Drop</button>
+        </div>
       </div>
     </aside>
   </div>
 
-  <section id="adminWorkspace" class="hidden" style="max-width:720px;margin:24px auto;padding:16px;">
-    <div id="adminGate" class="col" style="background:var(--panel);padding:18px;border-radius:12px;border:1px solid var(--line);">
-      <div class="section-title">Admin Catalogue Access</div>
+  <div id="adminUI" class="hidden" style="max-width:600px;margin:24px auto;padding:16px;">
+    <div id="adminLock" style="background:var(--panel);padding:16px;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;">
+      <div class="group-title">Admin Catalogue Password</div>
       <div class="row">
-        <input id="adminPassword" type="password" placeholder="Password (monile2026)" style="flex:1;" />
-        <button id="adminUnlock" class="primary">Unlock</button>
+        <input id="adminPass" type="password" placeholder="Default: monile2026" style="flex:1;" />
+        <button id="unlockBtn" class="primary">Unlock</button>
       </div>
-      <div id="adminError" class="muted"></div>
+      <div id="adminErr" class="hint"></div>
     </div>
-    <div id="adminBody" class="hidden col" style="background:var(--panel);padding:18px;border-radius:12px;border:1px solid var(--line);gap:12px;">
-      <div class="section-title">Catalogues & Garments</div>
-      <input id="catName" type="text" placeholder="Catalogue (e.g. School Uniforms)" />
-      <input id="itemName" type="text" placeholder="Garment Name (e.g. Pleated Trouser)" />
-      <button id="saveCatalogueItem" class="primary">Add to Catalogue</button>
-      <div id="catalogueList" class="col"></div>
+    <div id="adminContent" class="hidden" style="background:var(--panel);padding:16px;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;">
+      <div class="group-title">Saved Catalogues</div>
+      <input id="catInput" type="text" placeholder="Catalogue name (e.g. Streetwear)" />
+      <input id="nameInput" type="text" placeholder="Garment name (e.g. Ripped Cargo)" />
+      <button id="saveCatBtn" class="primary">Save Entry</button>
+      <div id="catList" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
-  </section>
+  </div>
 
   <script>
-    const canvas = document.getElementById("studioCanvas");
+    const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
-    const maskCanvas = document.createElement("canvas");
-    maskCanvas.width = canvas.width;
-    maskCanvas.height = canvas.height;
-    const mctx = maskCanvas.getContext("2d");
 
-    const views = { front: null, side: null, back: null };
+    const createLayerCanvas = () => {
+      const c = document.createElement("canvas");
+      c.width = canvas.width;
+      c.height = canvas.height;
+      return c;
+    };
+
+    const views = {
+      front: { img: null, ink: createLayerCanvas(), items: [], history: [] },
+      side:  { img: null, ink: createLayerCanvas(), items: [], history: [] },
+      back:  { img: null, ink: createLayerCanvas(), items: [], history: [] }
+    };
+
     let activeView = "front";
-    let activeTool = "select";
-    let pointerDown = false;
-    let splitX = 0.5;
-    let history = [];
-    let layers = [
-      { id: "base", name: "Garment Base", visible: true },
-      { id: "dye", name: "Gradient Dye", visible: true }
-    ];
+    let tool = "brush";
+    let drawing = false;
+    let startPt = null;
+    let lastPt = null;
+    let draggingItem = null;
 
-    const presets = ["#1e2a44", "#5a222b", "#2f4138", "#c2b29b", "#18181b", "#d97757"];
-    const swatchBar = document.getElementById("swatchBar");
-    presets.forEach((hex) => {
-      const b = document.createElement("button");
-      b.className = "swatch";
-      b.style.background = hex;
-      b.onclick = () => { document.getElementById("colorA").value = hex; render(); };
-      swatchBar.appendChild(b);
-    });
+    function current() { return views[activeView]; }
 
-    function initDefaultMask() {
-      mctx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
-      mctx.fillStyle = "#ffffff";
-      mctx.beginPath();
-      mctx.roundRect(240, 170, 520, 910, 48);
-      mctx.fill();
-    }
-    initDefaultMask();
-
-    function pushHistory() {
-      history.push(maskCanvas.toDataURL());
-      if (history.length > 20) history.shift();
+    function saveHistory() {
+      const v = current();
+      v.history.push(v.ink.toDataURL());
+      if (v.history.length > 15) v.history.shift();
     }
 
-    function drawBackdrop() {
-      const style = document.getElementById("bgStyle").value;
-      if (style === "light") ctx.fillStyle = "#eceef2";
-      else if (style === "dark") ctx.fillStyle = "#0e1015";
-      else if (style === "checker") {
-        const size = 24;
-        for (let y = 0; y < canvas.height; y += size) {
-          for (let x = 0; x < canvas.width; x += size) {
-            ctx.fillStyle = ((x + y) / size) % 2 === 0 ? "#2a2e39" : "#1c1f27";
-            ctx.fillRect(x, y, size, size);
-          }
-        }
-        return;
-      } else ctx.fillStyle = "#6e737d";
+    function render(previewLineEnd = null) {
+      const v = current();
+      ctx.fillStyle = document.getElementById("bgMode").value;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
 
-    function drawBaseGarment() {
-      const img = views[activeView];
-      if (img) {
-        const scale = Math.min(canvas.width / img.width, canvas.height / img.height) * 0.9;
-        const w = img.width * scale;
-        const h = img.height * scale;
-        ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+      if (v.img) {
+        const s = Math.min(canvas.width / v.img.width, canvas.height / v.img.height) * 0.92;
+        const w = v.img.width * s;
+        const h = v.img.height * s;
+        ctx.drawImage(v.img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
       } else {
-        ctx.save();
-        ctx.fillStyle = "#f4f5f7";
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
         ctx.beginPath();
-        ctx.roundRect(240, 170, 520, 910, 48);
+        ctx.roundRect(220, 140, 560, 960, 40);
         ctx.fill();
-        ctx.fillStyle = "#18181b";
-        ctx.font = "600 28px system-ui";
+        ctx.fillStyle = "#111318";
+        ctx.font = "700 32px system-ui";
         ctx.textAlign = "center";
-        ctx.fillText(`MONILE ${activeView.toUpperCase()} SLOT`, 500, 580);
-        ctx.font = "400 20px system-ui";
-        ctx.fillText("Upload cutout PNG in inspector", 500, 620);
-        ctx.restore();
-      }
-    }
-
-    function buildGradient(targetCtx) {
-      const type = document.getElementById("gradType").value;
-      const a = document.getElementById("colorA").value;
-      const b = document.getElementById("colorB").value;
-      if (type === "radial") {
-        const g = targetCtx.createRadialGradient(500, 520, 60, 500, 620, 560);
-        g.addColorStop(0, a); g.addColorStop(1, b);
-        return g;
-      }
-      const coords = type === "linear-h" ? [150, 0, 850, 0] : type === "diag" ? [200, 150, 800, 1100] : [0, 140, 0, 1120];
-      const g = targetCtx.createLinearGradient(...coords);
-      g.addColorStop(0, a); g.addColorStop(1, b);
-      return g;
-    }
-
-    function renderLayers(targetCtx) {
-      const dyeLayer = layers.find((l) => l.id === "dye");
-      if (dyeLayer && dyeLayer.visible) {
-        const temp = document.createElement("canvas");
-        temp.width = canvas.width; temp.height = canvas.height;
-        const tctx = temp.getContext("2d");
-        tctx.fillStyle = buildGradient(tctx);
-        tctx.fillRect(0, 0, temp.width, temp.height);
-        tctx.globalCompositeOperation = "destination-in";
-        tctx.drawImage(maskCanvas, 0, 0);
-
-        targetCtx.save();
-        targetCtx.globalCompositeOperation = "multiply";
-        targetCtx.globalAlpha = Number(document.getElementById("dyeStrength").value) / 100;
-        targetCtx.drawImage(temp, 0, 0);
-        targetCtx.restore();
+        ctx.fillText(`MONILE ${activeView.toUpperCase()}`, 500, 590);
+        ctx.font = "400 22px system-ui";
+        ctx.fillText("Upload a photo or start drawing", 500, 630);
       }
 
-      const grain = Number(document.getElementById("grainStrength").value) / 100;
-      if (grain > 0) {
-        targetCtx.save();
-        targetCtx.globalAlpha = grain * 0.14;
-        targetCtx.fillStyle = "#ffffff";
-        for (let i = 0; i < 650; i++) {
-          const x = (i * 173) % canvas.width;
-          const y = (i * 293) % canvas.height;
-          targetCtx.fillRect(x, y, 2, 2);
-        }
-        targetCtx.restore();
-      }
+      ctx.drawImage(v.ink, 0, 0);
 
-      layers.filter((l) => l.type === "text" && l.visible).forEach((l) => {
-        targetCtx.save();
-        targetCtx.fillStyle = "#ffffff";
-        targetCtx.font = "700 34px system-ui";
-        targetCtx.textAlign = "center";
-        targetCtx.fillText(l.text, l.x, l.y);
-        targetCtx.restore();
-      });
-    }
-
-    function render() {
-      drawBackdrop();
-      drawBaseGarment();
-
-      const compare = document.getElementById("splitCompare").checked;
-      if (compare) {
+      if (previewLineEnd && startPt && tool === "line") {
         ctx.save();
+        ctx.strokeStyle = document.getElementById("brushColor").value;
+        ctx.lineWidth = Number(document.getElementById("brushSize").value);
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.rect(0, 0, canvas.width * splitX, canvas.height);
-        ctx.clip();
-        renderLayers(ctx);
+        ctx.moveTo(startPt.x, startPt.y);
+        ctx.lineTo(previewLineEnd.x, previewLineEnd.y);
+        ctx.stroke();
         ctx.restore();
-
-        const xPos = canvas.width * splitX;
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(xPos, 0); ctx.lineTo(xPos, canvas.height); ctx.stroke();
-      } else {
-        renderLayers(ctx);
       }
 
-      document.getElementById("dyeVal").textContent = document.getElementById("dyeStrength").value + "%";
-      document.getElementById("grainVal").textContent = document.getElementById("grainStrength").value + "%";
-      document.getElementById("brushVal").textContent = document.getElementById("brushSize").value + "px";
-      renderLayerList();
-    }
-
-    function renderLayerList() {
-      const box = document.getElementById("layerList");
-      box.innerHTML = "";
-      layers.forEach((layer, i) => {
-        const row = document.createElement("div");
-        row.className = "layer-item";
-        row.innerHTML = `<span>${layer.name}</span><button>${layer.visible ? "Hide" : "Show"}</button>`;
-        row.querySelector("button").onclick = () => { layers[i].visible = !layers[i].visible; render(); };
-        box.appendChild(row);
+      v.items.forEach((it) => {
+        ctx.save();
+        ctx.translate(it.x, it.y);
+        if (it.type === "text") {
+          ctx.fillStyle = it.color;
+          ctx.font = `800 ${it.size}px system-ui`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(it.text, 0, 0);
+        } else if (it.type === "stamp") {
+          drawStamp(ctx, it.stamp, it.size, it.color);
+        } else if (it.type === "img" && it.img) {
+          ctx.drawImage(it.img, -it.size / 2, -it.size / 2, it.size, it.size);
+        }
+        ctx.restore();
       });
     }
 
-    function getCanvasCoords(e) {
-      const rect = canvas.getBoundingClientRect();
+    function drawStamp(c, type, size, color) {
+      c.save();
+      if (type === "button") {
+        c.fillStyle = color;
+        c.beginPath(); c.arc(0, 0, size / 2, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = "#ffffffaa"; c.lineWidth = 3; c.stroke();
+        c.fillStyle = "#000000aa";
+        const o = size * 0.14;
+        [[-o,-o],[o,-o],[-o,o],[o,o]].forEach(([dx,dy]) => { c.beginPath(); c.arc(dx, dy, size * 0.06, 0, Math.PI * 2); c.fill(); });
+      } else if (type === "flower") {
+        c.fillStyle = color;
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          c.beginPath(); c.arc(Math.cos(a) * size * 0.28, Math.sin(a) * size * 0.28, size * 0.22, 0, Math.PI * 2); c.fill();
+        }
+        c.fillStyle = "#facc15";
+        c.beginPath(); c.arc(0, 0, size * 0.18, 0, Math.PI * 2); c.fill();
+      } else if (type === "bow") {
+        c.fillStyle = color;
+        c.beginPath(); c.ellipse(-size * 0.28, 0, size * 0.3, size * 0.18, -0.3, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(size * 0.28, 0, size * 0.3, size * 0.18, 0.3, 0, Math.PI * 2); c.fill();
+        c.fillRect(-size * 0.08, -size * 0.1, size * 0.16, size * 0.2);
+      } else if (type === "star") {
+        c.fillStyle = color;
+        c.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? size * 0.5 : size * 0.22;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          if (i === 0) c.moveTo(Math.cos(a)*r, Math.sin(a)*r); else c.lineTo(Math.cos(a)*r, Math.sin(a)*r);
+        }
+        c.closePath(); c.fill();
+      } else if (type === "stripe3") {
+        c.fillStyle = color;
+        [-22, 0, 22].forEach((offset) => c.fillRect(offset - 6, -size * 1.4, 12, size * 2.8));
+      } else if (type === "stitch") {
+        c.strokeStyle = color; c.lineWidth = 4; c.setLineDash([12, 10]);
+        c.beginPath(); c.moveTo(-size, 0); c.lineTo(size, 0); c.stroke();
+      }
+      c.restore();
+    }
+
+    function getPt(e) {
+      const r = canvas.getBoundingClientRect();
       return {
-        x: ((e.clientX - rect.left) / rect.width) * canvas.width,
-        y: ((e.clientY - rect.top) / rect.height) * canvas.height
+        x: ((e.clientX - r.left) / r.width) * canvas.width,
+        y: ((e.clientY - r.top) / r.height) * canvas.height
       };
     }
 
     canvas.addEventListener("pointerdown", (e) => {
-      pointerDown = true;
-      const pt = getCanvasCoords(e);
-      if (document.getElementById("splitCompare").checked) {
-        splitX = Math.max(0.05, Math.min(0.95, pt.x / canvas.width));
-        render();
+      const pt = getPt(e);
+      if (tool === "move") {
+        const hit = [...current().items].reverse().find((it) => Math.hypot(it.x - pt.x, it.y - pt.y) < Math.max(45, it.size));
+        if (hit) draggingItem = hit;
         return;
       }
-      if (activeTool === "mask-erase" || activeTool === "mask-restore") {
-        pushHistory();
-        applyMaskBrush(pt.x, pt.y);
-      }
+      drawing = true;
+      startPt = pt;
+      lastPt = pt;
+      saveHistory();
+
+      if (tool === "rip") drawRip(pt);
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      if (!pointerDown) return;
-      const pt = getCanvasCoords(e);
-      if (document.getElementById("splitCompare").checked) {
-        splitX = Math.max(0.05, Math.min(0.95, pt.x / canvas.width));
+      const pt = getPt(e);
+      if (tool === "move" && draggingItem) {
+        draggingItem.x = pt.x; draggingItem.y = pt.y;
         render();
         return;
       }
-      if (activeTool === "mask-erase" || activeTool === "mask-restore") applyMaskBrush(pt.x, pt.y);
+      if (!drawing) return;
+
+      const ictx = current().ink.getContext("2d");
+      const size = Number(document.getElementById("brushSize").value);
+      const op = Number(document.getElementById("brushOpacity").value) / 100;
+      const color = document.getElementById("brushColor").value;
+
+      if (tool === "brush" || tool === "eraser") {
+        ictx.save();
+        ictx.lineCap = "round";
+        ictx.lineJoin = "round";
+        ictx.lineWidth = size;
+        if (tool === "eraser") {
+          ictx.globalCompositeOperation = "destination-out";
+          ictx.strokeStyle = "#000";
+        } else {
+          ictx.globalCompositeOperation = document.getElementById("blendMode").value;
+          ictx.globalAlpha = op;
+          ictx.strokeStyle = color;
+        }
+        ictx.beginPath();
+        ictx.moveTo(lastPt.x, lastPt.y);
+        ictx.lineTo(pt.x, pt.y);
+        ictx.stroke();
+        ictx.restore();
+        lastPt = pt;
+        render();
+      } else if (tool === "line") {
+        render(pt);
+      } else if (tool === "rip") {
+        drawRip(pt);
+      }
     });
 
-    window.addEventListener("pointerup", () => { pointerDown = false; });
+    window.addEventListener("pointerup", (e) => {
+      if (tool === "line" && drawing && startPt) {
+        const pt = getPt(e);
+        const ictx = current().ink.getContext("2d");
+        ictx.save();
+        ictx.strokeStyle = document.getElementById("brushColor").value;
+        ictx.lineWidth = Number(document.getElementById("brushSize").value);
+        ictx.lineCap = "round";
+        ictx.globalAlpha = Number(document.getElementById("brushOpacity").value) / 100;
+        ictx.beginPath();
+        ictx.moveTo(startPt.x, startPt.y);
+        ictx.lineTo(pt.x, pt.y);
+        ictx.stroke();
+        ictx.restore();
+      }
+      drawing = false;
+      draggingItem = null;
+      startPt = null;
+      render();
+    });
 
-    function applyMaskBrush(x, y) {
-      const r = Number(document.getElementById("brushSize").value);
-      mctx.save();
-      mctx.globalCompositeOperation = activeTool === "mask-erase" ? "destination-out" : "source-over";
-      mctx.fillStyle = "#ffffff";
-      mctx.beginPath(); mctx.arc(x, y, r, 0, Math.PI * 2); mctx.fill();
-      mctx.restore();
+    function drawRip(pt) {
+      const ictx = current().ink.getContext("2d");
+      const size = Number(document.getElementById("brushSize").value);
+      ictx.save();
+      ictx.fillStyle = "#141418";
+      ictx.fillRect(pt.x - size * 1.4, pt.y - size * 0.25, size * 2.8, size * 0.5);
+      ictx.strokeStyle = "#f4f4f5";
+      ictx.lineWidth = 2;
+      for (let i = -3; i <= 3; i++) {
+        ictx.beginPath();
+        ictx.moveTo(pt.x + i * (size * 0.35), pt.y - size * 0.25);
+        ictx.lineTo(pt.x + i * (size * 0.35) + (i % 2 === 0 ? 4 : -4), pt.y + size * 0.25);
+        ictx.stroke();
+      }
+      ictx.restore();
       render();
     }
 
-    document.getElementById("btnUndo").onclick = () => {
-      const prev = history.pop();
+    document.querySelectorAll(".view-btn").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".view-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        activeView = b.dataset.view;
+        render();
+      };
+    });
+
+    document.querySelectorAll(".tool-btn").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".tool-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        tool = b.dataset.tool;
+      };
+    });
+
+    document.querySelectorAll(".stamp-btn").forEach((b) => {
+      b.onclick = () => {
+        current().items.push({
+          type: "stamp",
+          stamp: b.dataset.stamp,
+          x: 500,
+          y: 500,
+          size: 72,
+          color: document.getElementById("brushColor").value
+        });
+        tool = "move";
+        document.querySelectorAll(".tool-btn").forEach((x) => x.classList.toggle("active", x.dataset.tool === "move"));
+        render();
+      };
+    });
+
+    document.getElementById("placeTextBtn").onclick = () => {
+      const text = document.getElementById("textInput").value.trim();
+      if (!text) return;
+      current().items.push({ type: "text", text, x: 500, y: 420, size: 54, color: document.getElementById("brushColor").value });
+      document.getElementById("textInput").value = "";
+      tool = "move";
+      document.querySelectorAll(".tool-btn").forEach((x) => x.classList.toggle("active", x.dataset.tool === "move"));
+      render();
+    };
+
+    document.getElementById("garmentUpload").onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => { current().img = img; render(); };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    };
+
+    document.getElementById("logoUpload").onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          current().items.push({ type: "img", img, x: 500, y: 500, size: 180 });
+          tool = "move";
+          document.querySelectorAll(".tool-btn").forEach((x) => x.classList.toggle("active", x.dataset.tool === "move"));
+          render();
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    };
+
+    document.getElementById("undoBtn").onclick = () => {
+      const v = current();
+      const prev = v.history.pop();
       if (!prev) return;
       const img = new Image();
-      img.onload = () => { mctx.clearRect(0, 0, maskCanvas.width, maskCanvas.height); mctx.drawImage(img, 0, 0); render(); };
+      img.onload = () => {
+        const ictx = v.ink.getContext("2d");
+        ictx.clearRect(0, 0, canvas.width, canvas.height);
+        ictx.drawImage(img, 0, 0);
+        render();
+      };
       img.src = prev;
     };
 
-    document.getElementById("btnExport").onclick = () => {
+    document.getElementById("clearDrawBtn").onclick = () => {
+      saveHistory();
+      current().ink.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+      current().items = [];
+      render();
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
       const a = document.createElement("a");
       a.download = `monile-${activeView}.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
     };
 
-    document.querySelectorAll(".tool-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll(".tool-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeTool = btn.dataset.tool;
-      };
-    });
-
-    document.querySelectorAll(".view-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll(".view-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeView = btn.dataset.view;
+    ["bgMode", "brushSize", "brushOpacity"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        document.getElementById("sizeVal").textContent = document.getElementById("brushSize").value;
+        document.getElementById("opVal").textContent = document.getElementById("brushOpacity").value;
         render();
-      };
+      });
     });
 
-    document.getElementById("photoUpload").onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => { views[activeView] = img; render(); };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+    // Admin toggle
+    document.getElementById("adminToggle").onclick = () => {
+      const studio = document.getElementById("studioUI");
+      const admin = document.getElementById("adminUI");
+      const openAdmin = admin.classList.contains("hidden");
+      admin.classList.toggle("hidden", !openAdmin);
+      studio.classList.toggle("hidden", openAdmin);
     };
 
-    document.getElementById("addStampBtn").onclick = () => {
-      const text = document.getElementById("stampText").value.trim();
-      if (!text) return;
-      layers.push({ id: "t-" + Date.now(), type: "text", name: text, text, x: 500, y: 360, visible: true });
-      document.getElementById("stampText").value = "";
-      render();
-    };
-
-    ["bgStyle", "splitCompare", "gradType", "colorA", "colorB", "dyeStrength", "grainStrength", "brushSize"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", render);
-    });
-
-    // Mode switching + admin
-    const studioWorkspace = document.getElementById("studioWorkspace");
-    const adminWorkspace = document.getElementById("adminWorkspace");
-    document.getElementById("btnModeStudio").onclick = () => {
-      studioWorkspace.classList.remove("hidden"); adminWorkspace.classList.add("hidden");
-      document.getElementById("btnModeStudio").classList.add("active"); document.getElementById("btnModeAdmin").classList.remove("active");
-    };
-    document.getElementById("btnModeAdmin").onclick = () => {
-      adminWorkspace.classList.remove("hidden"); studioWorkspace.classList.add("hidden");
-      document.getElementById("btnModeAdmin").classList.add("active"); document.getElementById("btnModeStudio").classList.remove("active");
-    };
-
-    document.getElementById("adminUnlock").onclick = () => {
-      if (document.getElementById("adminPassword").value === "monile2026") {
-        document.getElementById("adminGate").classList.add("hidden");
-        document.getElementById("adminBody").classList.remove("hidden");
-        renderCatalogues();
+    document.getElementById("unlockBtn").onclick = () => {
+      if (document.getElementById("adminPass").value === "monile2026") {
+        document.getElementById("adminLock").classList.add("hidden");
+        document.getElementById("adminContent").classList.remove("hidden");
+        renderCats();
       } else {
-        document.getElementById("adminError").textContent = "Incorrect password.";
+        document.getElementById("adminErr").textContent = "Wrong password.";
       }
     };
 
-    function renderCatalogues() {
-      const list = JSON.parse(localStorage.getItem("monile_catalogues") || "[]");
-      const wrap = document.getElementById("catalogueList");
-      wrap.innerHTML = "";
-      list.forEach((entry) => {
-        const div = document.createElement("div");
-        div.className = "layer-item";
-        div.textContent = `${entry.cat} — ${entry.item}`;
-        wrap.appendChild(div);
+    function renderCats() {
+      const list = JSON.parse(localStorage.getItem("monile_cats_v2") || "[]");
+      const box = document.getElementById("catList");
+      box.innerHTML = "";
+      list.forEach((x) => {
+        const d = document.createElement("div");
+        d.style.cssText = "padding:8px 10px;background:var(--panel-2);border-radius:8px;font-size:12px;";
+        d.textContent = `${x.cat} - ${x.name}`;
+        box.appendChild(d);
       });
     }
 
-    document.getElementById("saveCatalogueItem").onclick = () => {
-      const cat = document.getElementById("catName").value.trim() || "General";
-      const item = document.getElementById("itemName").value.trim();
-      if (!item) return;
-      const list = JSON.parse(localStorage.getItem("monile_catalogues") || "[]");
-      list.push({ cat, item });
-      localStorage.setItem("monile_catalogues", JSON.stringify(list));
-      document.getElementById("itemName").value = "";
-      renderCatalogues();
+    document.getElementById("saveCatBtn").onclick = () => {
+      const cat = document.getElementById("catInput").value.trim() || "General";
+      const name = document.getElementById("nameInput").value.trim();
+      if (!name) return;
+      const list = JSON.parse(localStorage.getItem("monile_cats_v2") || "[]");
+      list.push({ cat, name });
+      localStorage.setItem("monile_cats_v2", JSON.stringify(list));
+      document.getElementById("nameInput").value = "";
+      renderCats();
     };
 
     render();
