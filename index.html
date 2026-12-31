@@ -6,12 +6,12 @@
   <title>Monile Studio</title>
   <style>
     :root {
-      --bg: #0b0c0f;
-      --panel: #13151b;
-      --panel-2: #1c1f28;
-      --line: #2a2f3d;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --bg: #090a0d;
+      --panel: #111318;
+      --panel-2: #191c24;
+      --line: #272c38;
+      --text: #f5f7fa;
+      --muted: #9aa3b2;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -21,38 +21,40 @@
       min-height: 100vh;
     }
     .topbar {
-      height: 52px;
+      height: 54px;
       padding: 0 12px;
-      background: var(--panel);
+      background: rgba(17, 19, 24, 0.95);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; letter-spacing: 0.08em; }
-    .mark { width: 26px; height: 26px; border-radius: 6px; background: #fff; color: #000; display: grid; place-items: center; font-weight: 900; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 13px; letter-spacing: 0.1em; }
+    .mark { width: 28px; height: 28px; border-radius: 7px; background: #fff; color: #090a0d; display: grid; place-items: center; font-weight: 900; }
     button, select, input[type="text"], input[type="password"] {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 7px 10px;
+      border-radius: 9px;
+      padding: 8px 10px;
       font-size: 12px;
       font-weight: 600;
     }
     button { cursor: pointer; }
-    button.active, button.primary { background: #ffffff; color: #0b0c0f; border-color: #ffffff; }
+    button.active, button.primary { background: #ffffff; color: #090a0d; border-color: #ffffff; }
+    button.danger { border-color: #5c262d; color: #fda4af; background: #261216; }
     .layout {
       display: grid;
-      grid-template-columns: 1fr 310px;
-      min-height: calc(100vh - 52px);
+      grid-template-columns: 1fr 330px;
+      min-height: calc(100vh - 54px);
     }
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; }
-      .panel { border-left: none !important; border-top: 1px solid var(--line); }
+      .panel { border-left: none; border-top: 1px solid var(--line); }
     }
     .stage-area {
       padding: 12px;
@@ -60,7 +62,7 @@
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      background: radial-gradient(circle at top, #181b24, #0b0c0f 75%);
+      background: radial-gradient(circle at 50% 0%, #1b202c, #090a0d 72%);
     }
     .hud {
       width: 100%;
@@ -76,16 +78,15 @@
       width: 100%;
       max-width: 680px;
       aspect-ratio: 4 / 5;
-      max-height: 68vh;
-      background: #717680;
-      border-radius: 12px;
+      max-height: 66vh;
+      background: #6c727c;
+      border-radius: 14px;
       border: 1px solid var(--line);
       overflow: hidden;
       touch-action: pan-y;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    .frame.draw-active {
-      touch-action: none;
-    }
+    .frame.draw-active { touch-action: none; }
     canvas { width: 100%; height: 100%; display: block; }
     .panel {
       background: var(--panel);
@@ -95,32 +96,44 @@
       flex-direction: column;
       gap: 14px;
     }
-    .group-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 6px;
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
+    .title { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 800; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    input[type="range"] { width: 100%; accent-color: #fff; }
-    input[type="color"] { width: 100%; height: 34px; border: none; border-radius: 6px; background: none; cursor: pointer; }
-    .hidden { display: none !important; }
+    .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+    .swatch {
+      height: 28px;
+      border-radius: 7px;
+      border: 2px solid transparent;
+      padding: 0;
+    }
+    .swatch.selected { border-color: #ffffff; transform: scale(1.04); }
+    .color-row { display: flex; align-items: center; gap: 8px; }
+    .color-chip { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0; }
+    input[type="color"] { width: 52px; height: 34px; border: none; background: transparent; padding: 0; cursor: pointer; }
+    input[type="range"] { width: 100%; accent-color: #ffffff; }
     .upload-label {
-      display: inline-block;
+      display: block;
       text-align: center;
       background: #ffffff;
-      color: #0b0c0f;
-      padding: 8px 12px;
-      border-radius: 8px;
+      color: #090a0d;
+      padding: 9px 12px;
+      border-radius: 9px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      width: 100%;
     }
+    .upload-label.secondary { background: #232834; color: #f5f7fa; border: 1px solid var(--line); }
+    .hidden { display: none !important; }
     .hint { font-size: 11px; color: var(--muted); line-height: 1.4; }
   </style>
 </head>
@@ -143,103 +156,105 @@
           <button class="view-btn" data-view="back">Back</button>
         </div>
         <div class="row">
-          <button id="scrollModeBtn" class="active">Scroll Mode</button>
-          <button id="drawModeBtn">Draw Mode</button>
+          <button id="scrollModeBtn" class="active">Scroll</button>
+          <button id="drawModeBtn">Draw</button>
         </div>
         <div class="row">
           <select id="bgMode">
-            <option value="#717680">Studio Gray</option>
+            <option value="#6c727c">Studio Gray</option>
             <option value="#eceef2">Light</option>
-            <option value="#111318">Dark</option>
+            <option value="#101217">Dark</option>
           </select>
-          <button id="clearDrawBtn">Clear Ink</button>
+          <button id="clearDrawBtn">Clear</button>
         </div>
       </div>
 
       <div class="frame" id="frame">
         <canvas id="canvas" width="1000" height="1250"></canvas>
       </div>
-      <div class="hint" id="modeHint">Scroll Mode is ON: swipe freely without drawing. Tap Draw Mode when ready to paint.</div>
+      <div class="hint" id="modeHint">Scroll is ON: swipe freely. Tap Draw to paint, rip, or drag layers.</div>
     </main>
 
     <aside class="panel">
-      <div>
-        <div class="group-title">1. Base Garment Photo</div>
-        <label class="upload-label" for="garmentUpload">Upload White Garment Photo</label>
+      <div class="card">
+        <div class="title">Garment Photo</div>
+        <label class="upload-label" for="garmentUpload">Upload Garment Photo</label>
         <input id="garmentUpload" type="file" accept="image/*" class="hidden" />
       </div>
 
-      <div>
-        <div class="group-title">2. Creative Tools</div>
+      <div class="card">
+        <div class="title">Tools</div>
         <div class="grid-3">
           <button class="tool-btn active" data-tool="brush">Dye Brush</button>
-          <button class="tool-btn" data-tool="line">Stripe / Line</button>
-          <button class="tool-btn" data-tool="rip">Rip / Tear</button>
+          <button class="tool-btn" data-tool="line">Line</button>
+          <button class="tool-btn" data-tool="rip">Rip</button>
           <button class="tool-btn" data-tool="eraser">Eraser</button>
-          <button class="tool-btn" data-tool="move">Move Item</button>
-          <button class="tool-btn" data-tool="text">Add Text</button>
+          <button class="tool-btn" data-tool="move">Move</button>
+          <button class="tool-btn" data-tool="text">Text</button>
         </div>
       </div>
 
-      <div>
-        <div class="group-title">3. Color & Brush</div>
-        <div class="grid-2">
-          <div>
-            <input id="brushColor" type="color" value="#1e2a44" />
-          </div>
-          <select id="blendMode">
-            <option value="multiply">Fabric Dye (Multiply)</option>
-            <option value="source-over">Solid Paint / Stripe</option>
+      <div class="card">
+        <div class="title">Color & Fabric Blend</div>
+        <div class="color-row">
+          <div id="colorChip" class="color-chip" style="background:#1e2a44;"></div>
+          <input id="brushColor" type="color" value="#1e2a44" />
+          <select id="blendMode" style="flex:1;">
+            <option value="multiply">Fabric Dye</option>
+            <option value="source-over">Solid Paint</option>
           </select>
         </div>
-        <div class="hint" style="margin-top:6px;">Size: <span id="sizeVal">26</span>px | Opacity: <span id="opVal">85</span>%</div>
+        <div class="swatches" id="swatchBar"></div>
+        <div class="hint">Size: <span id="sizeVal">26</span>px | Opacity: <span id="opVal">75</span>%</div>
         <input id="brushSize" type="range" min="4" max="120" value="26" />
-        <input id="brushOpacity" type="range" min="10" max="100" value="85" />
+        <input id="brushOpacity" type="range" min="10" max="100" value="75" />
       </div>
 
-      <div>
-        <div class="group-title">4. Trims, Hardware & Stamps</div>
+      <div id="selectedCard" class="card hidden">
+        <div class="title">Selected Layer</div>
+        <div class="hint">Scale / Size: <span id="selSizeVal">54</span></div>
+        <input id="selSize" type="range" min="20" max="320" value="54" />
+        <div class="row">
+          <button id="selColorBtn" style="flex:1;">Apply Active Color</button>
+          <button id="selDeleteBtn" class="danger">Delete</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title">Text & Patches</div>
+        <div class="row">
+          <input id="textInput" type="text" placeholder="Type text or crest..." style="flex:1;" />
+          <button id="placeTextBtn" class="primary">Add</button>
+        </div>
         <div class="grid-3">
           <button class="stamp-btn" data-stamp="button">Button</button>
           <button class="stamp-btn" data-stamp="flower">Flower</button>
-          <button class="stamp-btn" data-stamp="bow">Ribbon Bow</button>
+          <button class="stamp-btn" data-stamp="bow">Bow</button>
           <button class="stamp-btn" data-stamp="star">Star</button>
           <button class="stamp-btn" data-stamp="stripe3">3-Stripe</button>
           <button class="stamp-btn" data-stamp="stitch">Stitch</button>
         </div>
-      </div>
-
-      <div>
-        <div class="group-title">5. Add Custom Logo / Artwork</div>
-        <label class="upload-label" for="logoUpload" style="background:#272a36;color:#fff;border:1px solid var(--line);">Upload Artwork / Patch</label>
+        <label class="upload-label secondary" for="logoUpload">Upload Artwork / Logo</label>
         <input id="logoUpload" type="file" accept="image/*" class="hidden" />
-      </div>
-
-      <div>
-        <div class="group-title">6. Text Tool</div>
-        <div class="row">
-          <input id="textInput" type="text" placeholder="Type text..." style="flex:1;" />
-          <button id="placeTextBtn" class="primary">Drop</button>
-        </div>
       </div>
     </aside>
   </div>
 
   <div id="adminUI" class="hidden" style="max-width:600px;margin:24px auto;padding:16px;">
-    <div id="adminLock" style="background:var(--panel);padding:16px;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;">
-      <div class="group-title">Admin Catalogue Password</div>
+    <div id="adminLock" class="card">
+      <div class="title">Admin Password</div>
       <div class="row">
-        <input id="adminPass" type="password" placeholder="Default: monile2026" style="flex:1;" />
+        <input id="adminPass" type="password" placeholder="monile2026" style="flex:1;" />
         <button id="unlockBtn" class="primary">Unlock</button>
       </div>
       <div id="adminErr" class="hint"></div>
     </div>
-    <div id="adminContent" class="hidden" style="background:var(--panel);padding:16px;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;">
-      <div class="group-title">Saved Catalogues</div>
-      <input id="catInput" type="text" placeholder="Catalogue name (e.g. Streetwear)" />
-      <input id="nameInput" type="text" placeholder="Garment name (e.g. Ripped Cargo)" />
+    <div id="adminContent" class="hidden card">
+      <div class="title">Catalogues</div>
+      <input id="catInput" type="text" placeholder="Catalogue (e.g. School Uniforms)" />
+      <input id="nameInput" type="text" placeholder="Garment (e.g. Ripped Trouser)" />
       <button id="saveCatBtn" class="primary">Save Entry</button>
-      <div id="catList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div id="catList" class="card" style="padding:8px;"></div>
     </div>
   </div>
 
@@ -250,8 +265,13 @@
     const scrollModeBtn = document.getElementById("scrollModeBtn");
     const drawModeBtn = document.getElementById("drawModeBtn");
     const modeHint = document.getElementById("modeHint");
+    const brushColor = document.getElementById("brushColor");
+    const colorChip = document.getElementById("colorChip");
+    const selectedCard = document.getElementById("selectedCard");
+    const selSize = document.getElementById("selSize");
+    const selSizeVal = document.getElementById("selSizeVal");
 
-    const createLayerCanvas = () => {
+    const createLayer = () => {
       const c = document.createElement("canvas");
       c.width = canvas.width;
       c.height = canvas.height;
@@ -259,18 +279,64 @@
     };
 
     const views = {
-      front: { img: null, ink: createLayerCanvas(), items: [], history: [] },
-      side:  { img: null, ink: createLayerCanvas(), items: [], history: [] },
-      back:  { img: null, ink: createLayerCanvas(), items: [], history: [] }
+      front: { img: null, ink: createLayer(), items: [], history: [], selectedId: null },
+      side:  { img: null, ink: createLayer(), items: [], history: [], selectedId: null },
+      back:  { img: null, ink: createLayer(), items: [], history: [], selectedId: null }
     };
 
     let activeView = "front";
     let tool = "brush";
-    let interactionMode = "scroll"; // "scroll" or "draw"
+    let interactionMode = "scroll";
     let drawing = false;
     let startPt = null;
     let lastPt = null;
     let draggingItem = null;
+
+    const palette = [
+      "#1e2a44", "#0f172a", "#5a222b", "#2f4138",
+      "#b45309", "#d97757", "#c2b29b", "#f8fafc"
+    ];
+
+    const swatchBar = document.getElementById("swatchBar");
+    palette.forEach((hex) => {
+      const b = document.createElement("button");
+      b.className = "swatch" + (hex === brushColor.value ? " selected" : "");
+      b.style.background = hex;
+      b.onclick = () => setColor(hex);
+      swatchBar.appendChild(b);
+    });
+
+    function setColor(hex) {
+      brushColor.value = hex;
+      colorChip.style.background = hex;
+      document.querySelectorAll(".swatch").forEach((s) => {
+        s.classList.toggle("selected", s.style.background === hex || rgbToHex(s.style.background) === hex.toLowerCase());
+      });
+      render();
+    }
+
+    function rgbToHex(rgb) {
+      const m = rgb.match(/\d+/g);
+      if (!m || m.length < 3) return "";
+      return "#" + m.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+    }
+
+    function current() { return views[activeView]; }
+    function getSelected() {
+      const v = current();
+      return v.items.find((it) => it.id === v.selectedId) || null;
+    }
+
+    function syncSelectedCard() {
+      const sel = getSelected();
+      if (!sel) {
+        selectedCard.classList.add("hidden");
+        return;
+      }
+      selectedCard.classList.remove("hidden");
+      selSize.value = sel.size;
+      selSizeVal.textContent = sel.size;
+    }
 
     function setInteractionMode(mode) {
       interactionMode = mode;
@@ -279,14 +345,12 @@
       scrollModeBtn.classList.toggle("active", !isDraw);
       drawModeBtn.classList.toggle("active", isDraw);
       modeHint.textContent = isDraw
-        ? "Draw Mode is ON: drag on the canvas to paint, rip, draw lines, or move items."
-        : "Scroll Mode is ON: swipe freely without drawing. Tap Draw Mode when ready to paint.";
+        ? "Draw is ON: drag on the garment to paint, rip, draw lines, or move layers."
+        : "Scroll is ON: swipe freely. Tap Draw to paint, rip, or drag layers.";
     }
 
     scrollModeBtn.onclick = () => setInteractionMode("scroll");
     drawModeBtn.onclick = () => setInteractionMode("draw");
-
-    function current() { return views[activeView]; }
 
     function saveHistory() {
       const v = current();
@@ -300,7 +364,6 @@
       ctx.fillStyle = document.getElementById("bgMode").value;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Clip all garment, ink, line preview, and stamps to canvas bounds
       ctx.beginPath();
       ctx.rect(0, 0, canvas.width, canvas.height);
       ctx.clip();
@@ -311,25 +374,26 @@
         const h = v.img.height * s;
         ctx.drawImage(v.img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
       } else {
-        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
         ctx.beginPath();
         ctx.roundRect(220, 140, 560, 960, 40);
         ctx.fill();
-        ctx.fillStyle = "#111318";
+        ctx.fillStyle = "#090a0d";
         ctx.font = "700 32px system-ui";
         ctx.textAlign = "center";
-        ctx.fillText(`MONILE ${activeView.toUpperCase()}`, 500, 590);
+        ctx.fillText("MONILE " + activeView.toUpperCase(), 500, 590);
         ctx.font = "400 22px system-ui";
-        ctx.fillText("Upload a photo or start drawing", 500, 630);
+        ctx.fillText("Upload a photo or tap Draw", 500, 630);
       }
 
       ctx.drawImage(v.ink, 0, 0);
 
       if (previewLineEnd && startPt && tool === "line") {
         ctx.save();
-        ctx.strokeStyle = document.getElementById("brushColor").value;
+        ctx.strokeStyle = brushColor.value;
         ctx.lineWidth = Number(document.getElementById("brushSize").value);
         ctx.lineCap = "round";
+        ctx.globalAlpha = Number(document.getElementById("brushOpacity").value) / 100;
         ctx.beginPath();
         ctx.moveTo(startPt.x, startPt.y);
         ctx.lineTo(previewLineEnd.x, previewLineEnd.y);
@@ -342,7 +406,7 @@
         ctx.translate(it.x, it.y);
         if (it.type === "text") {
           ctx.fillStyle = it.color;
-          ctx.font = `800 ${it.size}px system-ui`;
+          ctx.font = "800 " + it.size + "px system-ui";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(it.text, 0, 0);
@@ -351,10 +415,17 @@
         } else if (it.type === "img" && it.img) {
           ctx.drawImage(it.img, -it.size / 2, -it.size / 2, it.size, it.size);
         }
+        if (it.id === v.selectedId) {
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([10, 8]);
+          ctx.strokeRect(-it.size * 0.85, -it.size * 0.65, it.size * 1.7, it.size * 1.3);
+        }
         ctx.restore();
       });
 
       ctx.restore();
+      syncSelectedCard();
     }
 
     function drawStamp(c, type, size, color) {
@@ -410,16 +481,20 @@
       if (interactionMode !== "draw") return;
       e.preventDefault();
       const pt = getPt(e);
+      const v = current();
+
       if (tool === "move") {
-        const hit = [...current().items].reverse().find((it) => Math.hypot(it.x - pt.x, it.y - pt.y) < Math.max(45, it.size));
-        if (hit) draggingItem = hit;
+        const hit = [...v.items].reverse().find((it) => Math.hypot(it.x - pt.x, it.y - pt.y) < Math.max(60, it.size));
+        v.selectedId = hit ? hit.id : null;
+        draggingItem = hit || null;
+        render();
         return;
       }
+
       drawing = true;
       startPt = pt;
       lastPt = pt;
       saveHistory();
-
       if (tool === "rip") drawRip(pt);
     });
 
@@ -428,7 +503,8 @@
       const pt = getPt(e);
       if (tool === "move" && draggingItem) {
         e.preventDefault();
-        draggingItem.x = pt.x; draggingItem.y = pt.y;
+        draggingItem.x = pt.x;
+        draggingItem.y = pt.y;
         render();
         return;
       }
@@ -438,35 +514,30 @@
       const ictx = current().ink.getContext("2d");
       const size = Number(document.getElementById("brushSize").value);
       const op = Number(document.getElementById("brushOpacity").value) / 100;
-      const color = document.getElementById("brushColor").value;
 
       if (tool === "brush" || tool === "eraser") {
         ictx.save();
-        ictx.beginPath();
-        ictx.rect(0, 0, canvas.width, canvas.height);
-        ictx.clip();
-        ictx.lineCap = "round";
-        ictx.lineJoin = "round";
-        ictx.lineWidth = size;
+        ictx.beginPath(); ictx.rect(0, 0, canvas.width, canvas.height); ictx.clip();
+        ictx.lineCap = "round"; ictx.lineJoin = "round"; ictx.lineWidth = size;
         if (tool === "eraser") {
           ictx.globalCompositeOperation = "destination-out";
           ictx.strokeStyle = "#000";
         } else {
           ictx.globalCompositeOperation = document.getElementById("blendMode").value;
           ictx.globalAlpha = op;
-          ictx.strokeStyle = color;
+          ictx.strokeStyle = brushColor.value;
         }
-        ictx.beginPath();
-        ictx.moveTo(lastPt.x, lastPt.y);
-        ictx.lineTo(pt.x, pt.y);
-        ictx.stroke();
+        ictx.beginPath(); ictx.moveTo(lastPt.x, lastPt.y); ictx.lineTo(pt.x, pt.y); ictx.stroke();
         ictx.restore();
         lastPt = pt;
         render();
       } else if (tool === "line") {
         render(pt);
       } else if (tool === "rip") {
-        drawRip(pt);
+        if (Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y) > 26) {
+          drawRip(pt);
+          lastPt = pt;
+        }
       }
     });
 
@@ -475,17 +546,12 @@
         const pt = getPt(e);
         const ictx = current().ink.getContext("2d");
         ictx.save();
-        ictx.beginPath();
-        ictx.rect(0, 0, canvas.width, canvas.height);
-        ictx.clip();
-        ictx.strokeStyle = document.getElementById("brushColor").value;
+        ictx.beginPath(); ictx.rect(0, 0, canvas.width, canvas.height); ictx.clip();
+        ictx.strokeStyle = brushColor.value;
         ictx.lineWidth = Number(document.getElementById("brushSize").value);
         ictx.lineCap = "round";
         ictx.globalAlpha = Number(document.getElementById("brushOpacity").value) / 100;
-        ictx.beginPath();
-        ictx.moveTo(startPt.x, startPt.y);
-        ictx.lineTo(pt.x, pt.y);
-        ictx.stroke();
+        ictx.beginPath(); ictx.moveTo(startPt.x, startPt.y); ictx.lineTo(pt.x, pt.y); ictx.stroke();
         ictx.restore();
       }
       drawing = false;
@@ -496,24 +562,48 @@
 
     function drawRip(pt) {
       const ictx = current().ink.getContext("2d");
-      const size = Number(document.getElementById("brushSize").value);
+      const r = Math.max(18, Number(document.getElementById("brushSize").value) * 0.65);
       ictx.save();
+      ictx.beginPath(); ictx.rect(0, 0, canvas.width, canvas.height); ictx.clip();
+      ictx.fillStyle = "rgba(18, 19, 24, 0.78)";
       ictx.beginPath();
-      ictx.rect(0, 0, canvas.width, canvas.height);
-      ictx.clip();
-      ictx.fillStyle = "#141418";
-      ictx.fillRect(pt.x - size * 1.4, pt.y - size * 0.25, size * 2.8, size * 0.5);
-      ictx.strokeStyle = "#f4f4f5";
-      ictx.lineWidth = 2;
-      for (let i = -3; i <= 3; i++) {
+      ictx.ellipse(pt.x, pt.y, r * 1.35, r * 0.34, (Math.random() - 0.5) * 0.25, 0, Math.PI * 2);
+      ictx.fill();
+      ictx.strokeStyle = "rgba(241, 245, 249, 0.75)";
+      ictx.lineWidth = 1.6;
+      const threads = 9;
+      for (let i = 0; i < threads; i++) {
+        const tx = pt.x - r * 1.1 + (i / (threads - 1)) * r * 2.2;
         ictx.beginPath();
-        ictx.moveTo(pt.x + i * (size * 0.35), pt.y - size * 0.25);
-        ictx.lineTo(pt.x + i * (size * 0.35) + (i % 2 === 0 ? 4 : -4), pt.y + size * 0.25);
+        ictx.moveTo(tx, pt.y - r * 0.36);
+        ictx.lineTo(tx + (Math.random() - 0.5) * 8, pt.y + r * 0.36);
         ictx.stroke();
       }
       ictx.restore();
       render();
     }
+
+    selSize.addEventListener("input", () => {
+      const sel = getSelected();
+      if (!sel) return;
+      sel.size = Number(selSize.value);
+      selSizeVal.textContent = sel.size;
+      render();
+    });
+
+    document.getElementById("selColorBtn").onclick = () => {
+      const sel = getSelected();
+      if (!sel) return;
+      sel.color = brushColor.value;
+      render();
+    };
+
+    document.getElementById("selDeleteBtn").onclick = () => {
+      const v = current();
+      v.items = v.items.filter((it) => it.id !== v.selectedId);
+      v.selectedId = null;
+      render();
+    };
 
     document.querySelectorAll(".view-btn").forEach((b) => {
       b.onclick = () => {
@@ -535,14 +625,10 @@
 
     document.querySelectorAll(".stamp-btn").forEach((b) => {
       b.onclick = () => {
-        current().items.push({
-          type: "stamp",
-          stamp: b.dataset.stamp,
-          x: 500,
-          y: 500,
-          size: 72,
-          color: document.getElementById("brushColor").value
-        });
+        const v = current();
+        const id = "st-" + Date.now();
+        v.items.push({ id, type: "stamp", stamp: b.dataset.stamp, x: 500, y: 560, size: 78, color: brushColor.value });
+        v.selectedId = id;
         tool = "move";
         document.querySelectorAll(".tool-btn").forEach((x) => x.classList.toggle("active", x.dataset.tool === "move"));
         setInteractionMode("draw");
@@ -553,7 +639,10 @@
     document.getElementById("placeTextBtn").onclick = () => {
       const text = document.getElementById("textInput").value.trim();
       if (!text) return;
-      current().items.push({ type: "text", text, x: 500, y: 420, size: 54, color: document.getElementById("brushColor").value });
+      const v = current();
+      const id = "tx-" + Date.now();
+      v.items.push({ id, type: "text", text, x: 500, y: 520, size: 64, color: brushColor.value });
+      v.selectedId = id;
       document.getElementById("textInput").value = "";
       tool = "move";
       document.querySelectorAll(".tool-btn").forEach((x) => x.classList.toggle("active", x.dataset.tool === "move"));
@@ -580,7 +669,10 @@
       r.onload = () => {
         const img = new Image();
         img.onload = () => {
-          current().items.push({ type: "img", img, x: 500, y: 500, size: 180 });
+          const v = current();
+          const id = "im-" + Date.now();
+          v.items.push({ id, type: "img", img, x: 500, y: 560, size: 180 });
+          v.selectedId = id;
           tool = "move";
           document.querySelectorAll(".tool-btn").forEach((x) => x.classList.toggle("active", x.dataset.tool === "move"));
           setInteractionMode("draw");
@@ -607,18 +699,26 @@
 
     document.getElementById("clearDrawBtn").onclick = () => {
       saveHistory();
-      current().ink.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
-      current().items = [];
+      const v = current();
+      v.ink.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+      v.items = [];
+      v.selectedId = null;
       render();
     };
 
     document.getElementById("exportBtn").onclick = () => {
+      const prevId = current().selectedId;
+      current().selectedId = null;
+      render();
       const a = document.createElement("a");
-      a.download = `monile-${activeView}.png`;
+      a.download = "monile-" + activeView + ".png";
       a.href = canvas.toDataURL("image/png");
       a.click();
+      current().selectedId = prevId;
+      render();
     };
 
+    brushColor.addEventListener("input", () => setColor(brushColor.value));
     ["bgMode", "brushSize", "brushOpacity"].forEach((id) => {
       document.getElementById(id).addEventListener("input", () => {
         document.getElementById("sizeVal").textContent = document.getElementById("brushSize").value;
@@ -627,7 +727,6 @@
       });
     });
 
-    // Admin toggle
     document.getElementById("adminToggle").onclick = () => {
       const studio = document.getElementById("studioUI");
       const admin = document.getElementById("adminUI");
@@ -647,13 +746,13 @@
     };
 
     function renderCats() {
-      const list = JSON.parse(localStorage.getItem("monile_cats_v2") || "[]");
+      const list = JSON.parse(localStorage.getItem("monile_cats_v3") || "[]");
       const box = document.getElementById("catList");
       box.innerHTML = "";
       list.forEach((x) => {
         const d = document.createElement("div");
         d.style.cssText = "padding:8px 10px;background:var(--panel-2);border-radius:8px;font-size:12px;";
-        d.textContent = `${x.cat} - ${x.name}`;
+        d.textContent = x.cat + " : " + x.name;
         box.appendChild(d);
       });
     }
@@ -662,9 +761,9 @@
       const cat = document.getElementById("catInput").value.trim() || "General";
       const name = document.getElementById("nameInput").value.trim();
       if (!name) return;
-      const list = JSON.parse(localStorage.getItem("monile_cats_v2") || "[]");
+      const list = JSON.parse(localStorage.getItem("monile_cats_v3") || "[]");
       list.push({ cat, name });
-      localStorage.setItem("monile_cats_v2", JSON.stringify(list));
+      localStorage.setItem("monile_cats_v3", JSON.stringify(list));
       document.getElementById("nameInput").value = "";
       renderCats();
     };
